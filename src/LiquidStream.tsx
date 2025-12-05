@@ -28,7 +28,8 @@ export function LiquidStream({ flowSpeed, turbulence, iridescence, thickness, wa
     }
 
     const path = new THREE.CatmullRomCurve3(points);
-    return new THREE.TubeGeometry(path, 200, thickness, 64, false);
+    // Higher radial segments (128) for smoother silhouettes
+    return new THREE.TubeGeometry(path, 256, thickness, 128, false);
   }, [thickness]);
 
   const uniforms = useMemo(

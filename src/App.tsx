@@ -77,7 +77,7 @@ function App() {
       <Canvas
         camera={{ position: [0, 0.5, 3], fov: 50 }}
         dpr={[1, 2]}
-        gl={{ antialias: false }}
+        gl={{ antialias: true }}
       >
         <color attach="background" args={['#2a2a2a']} />
         <LiquidStream
@@ -88,7 +88,7 @@ function App() {
           waveAmount={waveAmount}
         />
         <OrbitControls enableDamping />
-        <EffectComposer>
+        <EffectComposer multisampling={8}>
           <SMAA />
         </EffectComposer>
       </Canvas>
