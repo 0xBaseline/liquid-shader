@@ -34,30 +34,31 @@ float smootherstep(float edge0, float edge1, float x) {
 // FRESNEL COLOR RAMP
 // Maps viewing angle to colors from the palette above
 // fresnel = 0.0 at center, 1.0 at edges
-// Adjust the threshold values (0.15, 0.35, etc.) to control color distribution
+// Uses smooth continuous blending (no hard if/else boundaries)
 // =============================================
 vec3 fresnelColorRamp(float fresnel) {
-    vec3 color;
-
-    // Remap fresnel for more color in the mid-range (adjust exponent to shift distribution)
+    // Remap fresnel for more color in the mid-range
     float f = pow(fresnel, 0.7);
 
-    if (f < 0.15) {
-        // 0% - 15%: Black to Teal (center area)
-        color = mix(COLOR_BLACK, COLOR_TEAL, smootherstep(0.0, 0.15, f));
-    } else if (f < 0.35) {
-        // 15% - 35%: Teal to White
-        color = mix(COLOR_TEAL, COLOR_WHITE, smootherstep(0.15, 0.35, f));
-    } else if (f < 0.6) {
-        // 35% - 60%: White to Cyan
-        color = mix(COLOR_WHITE, COLOR_CYAN, smootherstep(0.35, 0.6, f));
-    } else if (f < 0.85) {
-        // 60% - 85%: Cyan to Violet
-        color = mix(COLOR_CYAN, COLOR_VIOLET, smootherstep(0.6, 0.85, f));
-    } else {
-        // 85% - 100%: Violet to Deep Purple (edge area)
-        color = mix(COLOR_VIOLET, COLOR_DEEP_PURPLE, smootherstep(0.85, 1.0, f));
-    }
+    // Smooth blend weights for each color stop
+    // Each weight peaks at its position and smoothly fades to neighbors
+    float w1 = 1.0 - smoothstep(0.0, 0.25, f);                         // Black: peaks at 0
+    float w2 = smoothstep(0.0, 0.2, f) * (1.0 - smoothstep(0.2, 0.45, f));  // Teal: peaks at ~0.2
+    float w3 = smoothstep(0.15, 0.35, f) * (1.0 - smoothstep(0.35, 0.55, f)); // White: peaks at ~0.35
+    float w4 = smoothstep(0.3, 0.5, f) * (1.0 - smoothstep(0.55, 0.8, f));   // Cyan: peaks at ~0.5
+    float w5 = smoothstep(0.5, 0.75, f) * (1.0 - smoothstep(0.8, 1.0, f));   // Violet: peaks at ~0.75
+    float w6 = smoothstep(0.75, 1.0, f);                               // Deep Purple: peaks at 1.0
+
+    // Normalize weights so they sum to 1
+    float totalWeight = w1 + w2 + w3 + w4 + w5 + w6 + 0.001;
+
+    // Blend all colors smoothly based on weights
+    vec3 color = (COLOR_BLACK * w1
+                + COLOR_TEAL * w2
+                + COLOR_WHITE * w3
+                + COLOR_CYAN * w4
+                + COLOR_VIOLET * w5
+                + COLOR_DEEP_PURPLE * w6) / totalWeight;
 
     return color;
 }
