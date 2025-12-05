@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import vertexShader from './shaders/liquid.vert?raw';
-import fragmentShader from './shaders/liquid.frag?raw';
+import fragmentShader from './shaders/mercury.frag?raw';
 
 interface LiquidStreamProps {
   flowSpeed: number;

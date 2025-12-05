@@ -40,14 +40,14 @@ vec3 fresnelColorRamp(float fresnel) {
     // Remap fresnel for more color in the mid-range
     float f = pow(fresnel, 0.7);
 
-    // Smooth blend weights for each color stop
+    // Smooth blend weights for each color stop (compressed range to show violet/purple earlier)
     // Each weight peaks at its position and smoothly fades to neighbors
-    float w1 = 1.0 - smoothstep(0.0, 0.25, f);                         // Black: peaks at 0
-    float w2 = smoothstep(0.0, 0.2, f) * (1.0 - smoothstep(0.2, 0.45, f));  // Teal: peaks at ~0.2
-    float w3 = smoothstep(0.15, 0.35, f) * (1.0 - smoothstep(0.35, 0.55, f)); // White: peaks at ~0.35
-    float w4 = smoothstep(0.3, 0.5, f) * (1.0 - smoothstep(0.55, 0.8, f));   // Cyan: peaks at ~0.5
-    float w5 = smoothstep(0.5, 0.75, f) * (1.0 - smoothstep(0.8, 1.0, f));   // Violet: peaks at ~0.75
-    float w6 = smoothstep(0.75, 1.0, f);                               // Deep Purple: peaks at 1.0
+    float w1 = 1.0 - smoothstep(0.0, 0.15, f);                         // Black: peaks at 0
+    float w2 = smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.12, 0.28, f));  // Teal: peaks at ~0.12
+    float w3 = smoothstep(0.1, 0.22, f) * (1.0 - smoothstep(0.22, 0.38, f)); // White: peaks at ~0.22
+    float w4 = smoothstep(0.2, 0.35, f) * (1.0 - smoothstep(0.35, 0.52, f));   // Cyan: peaks at ~0.35
+    float w5 = smoothstep(0.32, 0.5, f) * (1.0 - smoothstep(0.55, 0.75, f));   // Violet: peaks at ~0.5
+    float w6 = smoothstep(0.5, 0.7, f);                               // Deep Purple: peaks at ~0.6+
 
     // Normalize weights so they sum to 1
     float totalWeight = w1 + w2 + w3 + w4 + w5 + w6 + 0.001;
