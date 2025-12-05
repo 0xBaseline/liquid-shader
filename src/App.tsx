@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { EffectComposer, SMAA } from '@react-three/postprocessing';
 import { LiquidStream } from './LiquidStream';
 import './App.css';
 
@@ -76,7 +77,7 @@ function App() {
       <Canvas
         camera={{ position: [0, 0.5, 3], fov: 50 }}
         dpr={[1, 2]}
-        gl={{ antialias: true }}
+        gl={{ antialias: false }}
       >
         <color attach="background" args={['#2a2a2a']} />
         <LiquidStream
@@ -87,6 +88,9 @@ function App() {
           waveAmount={waveAmount}
         />
         <OrbitControls enableDamping />
+        <EffectComposer>
+          <SMAA />
+        </EffectComposer>
       </Canvas>
     </div>
   );
