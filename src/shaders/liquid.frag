@@ -43,20 +43,20 @@ vec3 fresnelColorRamp(float fresnel) {
     float f = pow(fresnel, 0.7);
 
     if (f < 0.15) {
-        // 0% - 15%: Black to Deep Purple (center area)
-        color = mix(COLOR_BLACK, COLOR_DEEP_PURPLE, smootherstep(0.0, 0.15, f));
+        // 0% - 15%: Black to Teal (center area)
+        color = mix(COLOR_BLACK, COLOR_TEAL, smootherstep(0.0, 0.15, f));
     } else if (f < 0.35) {
-        // 15% - 35%: Deep Purple to Violet
-        color = mix(COLOR_DEEP_PURPLE, COLOR_VIOLET, smootherstep(0.15, 0.35, f));
+        // 15% - 35%: Teal to White
+        color = mix(COLOR_TEAL, COLOR_WHITE, smootherstep(0.15, 0.35, f));
     } else if (f < 0.6) {
-        // 35% - 60%: Violet to Teal
-        color = mix(COLOR_VIOLET, COLOR_TEAL, smootherstep(0.35, 0.6, f));
-    } else if (f < 0.97) {
-        // 60% - 97%: Teal to Cyan (most of the edge is cyan)
-        color = mix(COLOR_TEAL, COLOR_CYAN, smootherstep(0.6, 0.97, f));
+        // 35% - 60%: White to Cyan
+        color = mix(COLOR_WHITE, COLOR_CYAN, smootherstep(0.35, 0.6, f));
+    } else if (f < 0.85) {
+        // 60% - 85%: Cyan to Violet
+        color = mix(COLOR_CYAN, COLOR_VIOLET, smootherstep(0.6, 0.85, f));
     } else {
-        // 97% - 100%: Very thin white edge (only at absolute extremes)
-        color = mix(COLOR_CYAN, COLOR_WHITE, smootherstep(0.97, 1.0, f));
+        // 85% - 100%: Violet to Deep Purple (edge area)
+        color = mix(COLOR_VIOLET, COLOR_DEEP_PURPLE, smootherstep(0.85, 1.0, f));
     }
 
     return color;
