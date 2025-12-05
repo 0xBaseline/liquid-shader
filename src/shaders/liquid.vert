@@ -121,14 +121,22 @@ void main() {
     vec3 p1 = position + tangent * eps;
     vec3 p2 = position + bitangent * eps;
 
-    // Apply same deformation to neighbors
-    float fw1 = sin(p1.x * 4.0 - flowTime * 2.0) * uWaveAmount * 0.3;
-    float fw2 = sin(p2.x * 4.0 - flowTime * 2.0) * uWaveAmount * 0.3;
-    p1.y += fw1;
-    p2.y += fw2;
+    // Apply same wave deformation to neighbors (ALL wave components!)
+    float fw1_wave1 = sin(p1.x * 4.0 - flowTime * 2.0) * uWaveAmount * 0.3;
+    float fw1_wave2 = sin(p1.x * 7.0 - flowTime * 3.0) * uWaveAmount * 0.15;
+    float fw1_wave3 = cos(p1.x * 3.0 - flowTime * 1.5) * uWaveAmount * 0.2;
+    p1.y += fw1_wave1 + fw1_wave2;
+    p1.z += fw1_wave3;
 
-    float dn1 = snoise(vec3(p1.x * 2.0 - flowTime, p1.y * 3.0, p1.z * 3.0)) * uTurbulence;
-    float dn2 = snoise(vec3(p2.x * 2.0 - flowTime, p2.y * 3.0, p2.z * 3.0)) * uTurbulence;
+    float fw2_wave1 = sin(p2.x * 4.0 - flowTime * 2.0) * uWaveAmount * 0.3;
+    float fw2_wave2 = sin(p2.x * 7.0 - flowTime * 3.0) * uWaveAmount * 0.15;
+    float fw2_wave3 = cos(p2.x * 3.0 - flowTime * 1.5) * uWaveAmount * 0.2;
+    p2.y += fw2_wave1 + fw2_wave2;
+    p2.z += fw2_wave3;
+
+    // Radial noise for neighbors - must match pos calculation (line 102)
+    float dn1 = snoise(vec3(p1.x * 3.0 - flowTime * 2.0, p1.y, p1.z)) * uTurbulence;
+    float dn2 = snoise(vec3(p2.x * 3.0 - flowTime * 2.0, p2.y, p2.z)) * uTurbulence;
 
     vec2 r1 = normalize(p1.yz);
     vec2 r2 = normalize(p2.yz);
@@ -136,6 +144,14 @@ void main() {
     p1.z += r1.y * dn1 * 0.5;
     p2.y += r2.x * dn2 * 0.5;
     p2.z += r2.y * dn2 * 0.5;
+
+    // Thickness variation for neighbors - must match pos calculation (line 108)
+    float tv1 = 1.0 + sin(p1.x * 5.0 - flowTime * 2.0) * 0.2;
+    float tv2 = 1.0 + sin(p2.x * 5.0 - flowTime * 2.0) * 0.2;
+    p1.y *= tv1;
+    p1.z *= tv1;
+    p2.y *= tv2;
+    p2.z *= tv2;
 
     vec3 newNormal = normalize(cross(p1 - pos, p2 - pos));
     if (dot(newNormal, normal) < 0.0) newNormal = -newNormal;

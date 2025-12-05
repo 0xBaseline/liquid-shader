@@ -63,13 +63,11 @@ vec3 fresnelColorRamp(float fresnel) {
     return color;
 }
 
-// Add variation to fresnel based on surface properties
-float modulatedFresnel(float baseFresnel, vec3 pos, float displacement) {
-    // Add subtle variation based on position and displacement
-    float variation = sin(pos.x * 8.0 + uTime * uFlowSpeed * 0.5) * 0.05
-                    + sin(pos.y * 12.0 + displacement * 5.0) * 0.03
-                    + sin(vFlowPosition * 4.0) * 0.04;
-
+// Add subtle variation to fresnel based on surface curvature/displacement only
+float modulatedFresnel(float baseFresnel, float displacement) {
+    // Only use displacement (which follows the surface) for subtle variation
+    // No position-based sine waves that create stripes
+    float variation = displacement * 0.1;
     return clamp(baseFresnel + variation, 0.0, 1.0);
 }
 
@@ -158,8 +156,8 @@ void main() {
     // Raw fresnel - 1.0 at edges, 0.0 at center
     float rawFresnel = pow(1.0 - NdotV, 4.0);
 
-    // Modulate fresnel with surface variation for organic feel
-    float fresnel = modulatedFresnel(rawFresnel, vPosition, vDisplacement);
+    // Modulate fresnel with surface displacement for organic feel
+    float fresnel = modulatedFresnel(rawFresnel, vDisplacement);
 
     // ============================================
     // FRESNEL COLOR RAMP (Bioluminescent Cool Tones)
