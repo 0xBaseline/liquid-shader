@@ -68,33 +68,28 @@ void main() {
     vec3 reflectDir = reflect(-viewDir, normal);
 
     // === FRESNEL ===
-    // Schlick approximation with F0 for glass/chrome
-    float F0 = 0.04; // Dielectric base
-    float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
+    // Stronger fresnel for that oil/chrome look
+    float F0 = 0.02;
+    float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 4.0);
+
+    // === BASE COLOR ===
+    // Very dark, almost black - like dark oil
+    vec3 baseColor = vec3(0.005, 0.005, 0.01);
 
     // === ENVIRONMENT REFLECTION ===
     vec3 envColor = sampleEnvironment(reflectDir);
 
-    // === BASE COLOR ===
-    // Dark but with subtle color, not pure black
-    vec3 baseColor = vec3(0.02, 0.03, 0.04);
-
-    // Add subtle view-dependent color to base (like the references)
-    vec3 viewTint = sampleEnvironment(normal) * 0.15;
-    baseColor += viewTint;
-
     // === THIN FILM IRIDESCENCE ===
-    // Subtle color variation based on view angle and position
-    float filmThickness = 1.5 + vDisplacement * 0.5 + vFlowPosition * 0.1;
+    // Strong iridescence that varies with view angle and surface
+    float filmThickness = 2.0 + vDisplacement * 1.5 + vFlowPosition * 0.3;
     vec3 iridescentColor = thinFilmIridescence(NdotV, filmThickness);
 
-    // Blend iridescence subtly into the reflection
-    vec3 tintedEnv = mix(envColor, envColor * iridescentColor, uIridescence * 0.4);
+    // Strong iridescent tinting of reflections
+    vec3 tintedEnv = envColor * mix(vec3(1.0), iridescentColor, uIridescence * 0.7);
 
     // === SPECULAR HIGHLIGHTS ===
     vec3 specular = vec3(0.0);
 
-    // Multiple lights for chrome look
     vec3 lights[3];
     lights[0] = normalize(vec3(2.0, 3.0, 5.0));
     lights[1] = normalize(vec3(-3.0, 2.0, 3.0));
@@ -104,37 +99,37 @@ void main() {
         vec3 halfDir = normalize(lights[i] + viewDir);
         float NdotH = max(dot(normal, halfDir), 0.0);
 
-        // GGX-like specular for sharp but smooth highlights
-        float roughness = 0.05;
+        // Sharp specular highlights
+        float roughness = 0.03;
         float a = roughness * roughness;
         float a2 = a * a;
         float denom = NdotH * NdotH * (a2 - 1.0) + 1.0;
         float D = a2 / (PI * denom * denom);
 
         float spec = D * fresnel;
-        float intensity = (i == 0) ? 0.8 : 0.3;
+        float intensity = (i == 0) ? 1.0 : 0.4;
 
-        specular += spec * intensity * vec3(1.0);
+        // Tint specular with iridescence too
+        specular += spec * intensity * mix(vec3(1.0), iridescentColor, 0.3);
     }
 
     // === COMPOSE ===
-    // Blend between base and environment based on fresnel
-    vec3 color = mix(baseColor, tintedEnv, fresnel);
+    // Dark base with iridescent reflections on top
+    vec3 color = baseColor;
 
-    // Add specular on top
+    // Add environment reflections - stronger at edges (fresnel)
+    color += tintedEnv * fresnel * 1.2;
+
+    // Add specular highlights
     color += specular;
 
-    // Edge enhancement - subtle bright rim
-    float rim = pow(1.0 - NdotV, 4.0);
-    vec3 rimColor = tintedEnv * 1.5;
-    color += rimColor * rim * 0.3;
+    // Strong iridescent rim at glancing angles
+    float rim = pow(1.0 - NdotV, 3.0);
+    vec3 rimIridescent = thinFilmIridescence(rim, filmThickness + 0.5);
+    color += envColor * rimIridescent * rim * uIridescence * 0.8;
 
     // === OUTPUT ===
-    // Clamp to prevent overflow
     color = min(color, vec3(1.0));
-
-    // Subtle tone mapping for smoother gradients
-    color = color / (color + vec3(0.5)) * 1.5;
 
     // Gamma correction
     color = pow(max(color, vec3(0.0)), vec3(1.0/2.2));
